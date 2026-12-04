@@ -67,13 +67,14 @@ func platformOS(platform string) string {
 		return "android"
 	case "ios", "iossimulator", "tvos", "tvossimulator":
 		return "ios"
-	case "macos", "maccatalyst":
-		// For "maccatalyst", Go packages should be built with GOOS=darwin,
-		// not GOOS=ios, since the underlying OS (and kernel, runtime) is macOS.
-		// But, using GOOS=darwin with build-tag ios leads to corrupt builds: https://go.dev/issue/52299
-		// => So we use GOOS=ios for now.
-		// We also apply a "macos" or "maccatalyst" build tag, respectively.
-		// See below for additional context.
+	case "macos":
+		// A macOS framework must be built with the Darwin runtime.  Using GOOS=ios
+		// here leaves the cgo command targeting iPhone while gomobile supplies the
+		// macOS SDK, which newer Xcode/clang rejects as an incompatible sysroot.
+		return "darwin"
+	case "maccatalyst":
+		// Mac Catalyst is still built with the iOS runtime and its dedicated
+		// macabi target flags below.
 		return "ios"
 	default:
 		panic(fmt.Sprintf("unexpected platform: %s", platform))

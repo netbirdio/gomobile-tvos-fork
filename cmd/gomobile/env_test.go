@@ -11,6 +11,23 @@ import (
 	"testing"
 )
 
+func TestPlatformOS(t *testing.T) {
+	tests := map[string]string{
+		"android":       "android",
+		"ios":           "ios",
+		"iossimulator":  "ios",
+		"tvos":          "ios",
+		"tvossimulator": "ios",
+		"macos":         "darwin",
+		"maccatalyst":   "ios",
+	}
+	for platform, want := range tests {
+		if got := platformOS(platform); got != want {
+			t.Errorf("platformOS(%q) = %q, want %q", platform, got, want)
+		}
+	}
+}
+
 func TestNdkRoot(t *testing.T) {
 	home, err := os.MkdirTemp("", "gomobile-test-")
 	if err != nil {
